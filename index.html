@@ -134,6 +134,30 @@ footer{background:var(--grafite);border-top:5px solid var(--laranja)}
 .admin-footer-panel .gossip-article{display:block}
 \n
 
+
+
+/* Cards de spoilers no formato de manchetes de portal de notícias */
+#gossip .gossip-news-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:22px;align-items:start}
+#gossip .gossip-news-card{min-width:0;background:transparent;border:0;margin:0;padding:0;color:#211044}
+#gossip .gossip-news-card>summary{display:flex;flex-direction:column;list-style:none;cursor:pointer;overflow:hidden;border-radius:12px;background:#fff;box-shadow:0 5px 18px #0002;transition:transform .18s ease,box-shadow .18s ease;min-height:100%}
+#gossip .gossip-news-card>summary::-webkit-details-marker{display:none}
+#gossip .gossip-news-card>summary:hover{transform:translateY(-3px);box-shadow:0 9px 24px #0003}
+#gossip .gossip-card-cover,#gossip .gossip-card-placeholder{display:block;width:100%;height:clamp(145px,18vw,205px);object-fit:cover;margin:0!important;border-radius:0!important;background:#ded9e8}
+#gossip .gossip-card-placeholder{display:grid;place-items:center;font-size:3rem}
+#gossip .gossip-card-info{padding:13px 14px 15px}
+#gossip .gossip-card-category{display:block;color:#9a348d;font-size:.78rem;font-weight:900;letter-spacing:.035em;text-transform:uppercase;margin-bottom:6px}
+#gossip .gossip-news-card .gossip-card-info h3{font-family:Arial,Helvetica,sans-serif;font-size:1.13rem;line-height:1.3;color:#171321;margin:0 0 14px}
+#gossip .gossip-card-cta{display:flex;justify-content:space-between;align-items:center;color:#6c3691;font-size:.88rem;font-weight:900}
+#gossip .gossip-news-card[open]>summary{border-radius:12px 12px 0 0}
+#gossip .gossip-card-expanded{background:#fff;border:1px solid #d9d3e2;border-top:0;border-radius:0 0 12px 12px;padding:16px;box-shadow:0 7px 20px #0002}
+#gossip .gossip-card-expanded>h3{font-size:1.35rem;line-height:1.25;color:#211044;margin:8px 0 14px}
+#gossip .gossip-story-body{font-size:1rem;line-height:1.7;overflow-wrap:anywhere}
+#gossip .gossip-story-body p{margin:8px 0;white-space:pre-wrap}
+#gossip .gossip-story-body img{display:block;width:auto;max-width:100%;max-height:560px;object-fit:contain;margin:14px auto;border-radius:8px}
+#gossip .gossip-close-card{margin-top:14px}
+@media(max-width:600px){#gossip .gossip-news-grid{grid-template-columns:1fr 1fr;gap:12px}#gossip .gossip-card-cover,#gossip .gossip-card-placeholder{height:125px}#gossip .gossip-card-info{padding:10px}#gossip .gossip-news-card .gossip-card-info h3{font-size:.98rem}}
+@media(max-width:390px){#gossip .gossip-news-grid{grid-template-columns:1fr}}
+
 /* Tela exclusiva de notificações: preserva o estilo original do site, sem outras seções ao redor. */
 body.notifications-mode{margin:0;min-height:100vh;background:var(--grafite);overflow-x:hidden}
 body.notifications-mode>header,body.notifications-mode>main,body.notifications-mode>footer{display:none!important}
@@ -329,7 +353,21 @@ body.team-mode{margin:0;overflow-x:hidden;background:var(--grafite,#211d2b)}
  function setupConfig(){let c=cfg(); if(!c.owner||!c.repo||!c.token){const owner=prompt('Configuração inicial (uma vez): usuário/organização do GitHub:');if(!owner)return null;const repo=prompt('Nome do repositório do site (ex.: pkxd-news):');if(!repo)return null;const token=prompt('Cole um GitHub Fine-grained Token com Contents: Read and write somente neste repositório:');if(!token)return null;c={owner:owner.trim(),repo:repo.trim(),token:token.trim(),branch:'main'};localStorage.setItem('pkxd_github_config',JSON.stringify(c));}return c;}
  async function api(path,method='GET',body){const c=cfg();const r=await fetch('https://api.github.com/repos/'+encodeURIComponent(c.owner)+'/'+encodeURIComponent(c.repo)+'/contents/'+path,{method,headers:{'Authorization':'Bearer '+c.token,'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},body:body?JSON.stringify(body):undefined});const d=await r.json();if(!r.ok)throw new Error(d.message||('GitHub API HTTP '+r.status));return d;}
  async function publishFile(path,content,message){let sha;try{const prev=await api(path);sha=prev.sha;}catch(e){if(!String(e.message).includes('Not Found'))throw e;}const body={message,content:btoa(unescape(encodeURIComponent(content))),branch:cfg().branch||'main'};if(sha)body.sha=sha;return api(path,'PUT',body);}
- function display(){if(!window.gossipRegistered){$('gossipArticles').innerHTML='';$('gossipArticles').style.display='none';return;}const published=news.filter(a=>a.published).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));$('gossipArticles').innerHTML=published.length?published.map(a=>`<article class="gossip-article"><div class="meta">SPOILERS • ${a.created_at?new Date(a.created_at).toLocaleString('pt-BR'):''}</div><h3>${esc(a.title)}</h3>${galleryHTML(articleImages(a),a.title)}<p>${a.body_html?cleanRich(a.body_html):renderText(a.body).replace(/<br><br>/g,'</p><p>')}</p></article>`).join(''):'<div class="gossip-empty">Ainda não há notícias publicadas. Volte em breve! 📰</div>';if(unlocked)renderAdmin();}
+ function display(){
+  if(!window.gossipRegistered){$('gossipArticles').innerHTML='';$('gossipArticles').style.display='none';return;}
+  const published=news.filter(a=>a.published).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+  $('gossipArticles').innerHTML=published.length?`<div class="gossip-news-grid">${published.map((a,i)=>{
+   const rich=a.body_html?cleanRich(a.body_html):renderText(a.body).replace(/\n/g,'<br>');
+   const doc=new DOMParser().parseFromString(rich,'text/html');
+   const cover=(doc.querySelector('img')?.getAttribute('src'))||articleImages(a)[0]||'';
+   const plain=(doc.body.textContent||a.body||'').replace(/\s+/g,' ').trim();
+   const excerpt=plain.length>115?plain.slice(0,112)+'…':plain;
+   const date=a.created_at?new Date(a.created_at).toLocaleDateString('pt-BR'):'';
+   return `<details class="gossip-news-card"><summary>${cover?`<img class="gossip-card-cover" src="${esc(cover)}" alt="${esc(a.title)}" loading="lazy">`:`<div class="gossip-card-placeholder">📰</div>`}<div class="gossip-card-info"><span class="gossip-card-category">SPOILERS DA GOSSIP GIRL</span><h3>${esc(a.title)}</h3><span class="gossip-card-cta">Ver spoiler <b aria-hidden="true">＋</b></span></div></summary><div class="gossip-card-expanded"><div class="meta">SPOILERS • ${date}</div><h3>${esc(a.title)}</h3>${galleryHTML(articleImages(a),a.title)}<div class="gossip-story-body">${rich||'<p>Este spoiler não possui texto.</p>'}</div><button class="btn gossip-close-card" type="button">Fechar spoiler ↑</button></div></details>`;
+  }).join('')}</div>`:'<div class="gossip-empty">Ainda não há notícias publicadas. Volte em breve! 📰</div>';
+  $('gossipArticles').querySelectorAll('.gossip-close-card').forEach(btn=>btn.addEventListener('click',()=>{const card=btn.closest('details');if(card)card.open=false;}));
+  if(unlocked)renderAdmin();
+ }
  window.refreshGossip=display;
  function renderAdmin(){const el=$('gossipAdminList');if(!el)return;el.innerHTML=news.length?news.slice().sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).map(a=>`<div class="gossip-article"><strong>${esc(a.title)}</strong><small>${a.published?'Publicado':'Rascunho'}</small><div class="gossip-actions"><button class="btn" data-edit="${esc(a.id)}">Editar</button><button class="btn orange" data-toggle="${esc(a.id)}">${a.published?'Retirar do ar':'Publicar'}</button><button class="btn" data-delete="${esc(a.id)}">Excluir</button></div></div>`).join(''):'<p>Nenhuma notícia ou rascunho salvo.</p>';}
  function clear(){selectedId=null;preservedImages=[];$('gossipTitle').value='';$('gossipText').innerHTML='';$('gossipImageUrl').value='';$('gossipImageFile').value='';$('gossipPreviewBox').style.display='none';}
