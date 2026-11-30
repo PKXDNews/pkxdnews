@@ -418,3 +418,52 @@ body.team-mode{margin:0;overflow-x:hidden;background:var(--grafite,#211d2b)}
 <script>
 (function(){const nav=document.getElementById('teamNav'),page=document.getElementById('teamPage'),back=document.getElementById('teamBack');if(!nav||!page||!back)return;function openTeam(e){e.preventDefault();document.body.classList.add('team-mode');page.style.display='block';window.scrollTo(0,0);}function closeTeam(){document.body.classList.remove('team-mode');page.style.display='none';window.scrollTo(0,0);}nav.addEventListener('click',openTeam);back.addEventListener('click',closeTeam);})();
 </script>
+
+<style>
+
+/* Editor de spoiler: área branca ampla, digitável e com rolagem interna */
+#gossipAdminPanel #gossipText[contenteditable="true"]{
+  display:block !important;
+  box-sizing:border-box !important;
+  width:100% !important;
+  min-width:0 !important;
+  min-height:340px !important;
+  height:340px !important;
+  max-height:520px !important;
+  overflow-y:auto !important;
+  overflow-x:hidden !important;
+  padding:18px !important;
+  margin:10px 0 12px !important;
+  background:#fff !important;
+  color:#211044 !important;
+  border:2px solid #c9bfdc !important;
+  border-radius:12px !important;
+  font:16px/1.65 Arial,Helvetica,sans-serif !important;
+  text-align:left !important;
+  white-space:pre-wrap !important;
+  overflow-wrap:anywhere !important;
+  cursor:text !important;
+  outline:none;
+  -webkit-user-select:text !important;
+  user-select:text !important;
+}
+#gossipAdminPanel #gossipText[contenteditable="true"]:focus{
+  border-color:#8c54c8 !important;
+  box-shadow:0 0 0 3px #8c54c833 !important;
+}
+#gossipAdminPanel #gossipText[contenteditable="true"]:empty:before{
+  content:attr(data-placeholder);
+  color:#81788d;
+  pointer-events:none;
+}
+#gossipAdminPanel .admin-editor{min-width:0}
+@media(max-width:600px){
+  #gossipAdminPanel #gossipText[contenteditable="true"]{
+    min-height:300px !important;
+    height:300px !important;
+    padding:14px !important;
+    font-size:15px !important;
+  }
+}
+
+</style>
